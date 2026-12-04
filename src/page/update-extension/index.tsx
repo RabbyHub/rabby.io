@@ -1,12 +1,9 @@
 import clsx from "clsx";
 import { Tips } from "../../components/CarouselTips";
 import style from "./style.module.scss";
-const updateExtensionImages = [
-  ...Array(4)
-    .fill(1)
-    .map((_, i) => `/assets/images/update-extension-${i + 1}.png`),
-  `/assets/images/update-extension-5.webp`,
-];
+const updateExtensionImages = Array(5)
+  .fill(1)
+  .map((_, i) => `/assets/images/update-extension-${i + 1}.png`);
 
 const updateExtensionSteps = [
   `Click the "Extension" button on the Chrome toolbar and choose "Manage Extensions."`,
