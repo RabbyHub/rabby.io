@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { Tips } from "../../components/CarouselTips";
 import style from "./style.module.scss";
-const updateExtensionImages = Array(4)
+const updateExtensionImages = Array(5)
   .fill(1)
   .map((_, i) => `/assets/images/update-extension-${i + 1}.png`);
 
@@ -10,6 +10,7 @@ const updateExtensionSteps = [
   `Click the "Details" button below the Rabby extension.`,
   `Turn on the "Developer Mode" on the right side of the header.`,
   `On the top left part of the screen, click on "Update."`,
+  `Once the update is complete, turn off "Developer Mode" in the top-right corner.`,
 ];
 
 export const UpdateExtension = () => {
