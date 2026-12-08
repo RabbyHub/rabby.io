@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import App from "./App";
 import { MetaMaskExport } from "./page/metamask";
@@ -13,6 +13,9 @@ import { MobileRedirect } from "./page/mobile-redirect";
 import { CookieConsentBanner } from "./components/CookieConsentBanner";
 import { Updating } from "./page/updating";
 import { UpdatingBridge } from "./page/updating/bridge";
+
+// Loaded on demand so its crypto dependencies stay out of the main bundle.
+const VaultDecryptor = lazy(() => import("./page/vault-decryptor"));
 
 export const MainRoutes = () => {
   let location = useLocation();
@@ -33,9 +36,13 @@ export const MainRoutes = () => {
   const isUpdatingPage =
     location.pathname === "/updating" ||
     location.pathname === "/updating/bridge";
+  // The vault decryptor handles seed phrases and private keys, so keep
+  // third-party analytics (enabled through the consent banner) off that page.
+  const isVaultDecryptorPage =
+    location.pathname.replace(/\/+$/, "") === "/vault-decryptor";
   return (
     <QueryClientProvider client={queryClient}>
-      {!isUpdatingPage && (
+      {!isUpdatingPage && !isVaultDecryptorPage && (
         <CookieConsentBanner
           onAnalyticsConsentChange={handleAnalyticsConsentChange}
         />
@@ -51,6 +58,14 @@ export const MainRoutes = () => {
           <Route path="/chain-dashboard" element={<ChainDashboard />} />
           <Route path="/uninstalled" element={<Uninstalled />} />
           <Route path="/mobile-redirect/*" element={<MobileRedirect />} />
+          <Route
+            path="/vault-decryptor"
+            element={
+              <Suspense fallback={null}>
+                <VaultDecryptor />
+              </Suspense>
+            }
+          />
         </Route>
       </Routes>
     </QueryClientProvider>

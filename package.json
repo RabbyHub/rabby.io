@@ -21,6 +21,8 @@
   "license": "ISC",
   "dependencies": {
     "@debank/common": "^0.3.56",
+    "@noble/curves": "1.6.0",
+    "@noble/hashes": "1.5.0",
     "@rabby-wallet/rabby-api": "0.9.67",
     "@testing-library/jest-dom": "^5.11.4",
     "@testing-library/react": "^11.1.0",
