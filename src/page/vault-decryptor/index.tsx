@@ -1,6 +1,11 @@
 import React, { useEffect } from "react";
+import { ga } from "../../ga";
 import { App } from "./ui/App";
 import "./style.scss";
+
+// Analytics stay off for as long as this document lives once this page is
+// loaded, also if it is ever rendered outside the /vault-decryptor route.
+ga.disable();
 
 // Ported from https://github.com/RabbyHub/vault-decryptor.
 // Everything runs in the page: vault files and the password never leave the browser.

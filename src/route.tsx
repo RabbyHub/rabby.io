@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { matchRoutes, Route, Routes, useLocation } from "react-router-dom";
 import App from "./App";
 import { MetaMaskExport } from "./page/metamask";
 import { UpdateExtension } from "./page/update-extension";
@@ -16,9 +16,22 @@ import { UpdatingBridge } from "./page/updating/bridge";
 
 // Loaded on demand so its crypto dependencies stay out of the main bundle.
 const VaultDecryptor = lazy(() => import("./page/vault-decryptor"));
+const VAULT_DECRYPTOR_PATH = "/vault-decryptor";
 
 export const MainRoutes = () => {
   let location = useLocation();
+  // The vault decryptor handles seed phrases and private keys, so analytics
+  // must never run on it. matchRoutes matches like <Routes> does (decoded,
+  // case-insensitive), so URL aliases such as /Vault-Decryptor are covered.
+  // Disable during render so it happens before any effect, including the
+  // pageview effect below.
+  const isVaultDecryptorPage = !!matchRoutes(
+    [{ path: VAULT_DECRYPTOR_PATH }],
+    location
+  );
+  if (isVaultDecryptorPage) {
+    ga.disable();
+  }
   const [analyticsAccepted, setAnalyticsAccepted] = useState(false);
   const handleAnalyticsConsentChange = useCallback((accepted: boolean) => {
     setAnalyticsAccepted(accepted);
@@ -36,10 +49,6 @@ export const MainRoutes = () => {
   const isUpdatingPage =
     location.pathname === "/updating" ||
     location.pathname === "/updating/bridge";
-  // The vault decryptor handles seed phrases and private keys, so keep
-  // third-party analytics (enabled through the consent banner) off that page.
-  const isVaultDecryptorPage =
-    location.pathname.replace(/\/+$/, "") === "/vault-decryptor";
   return (
     <QueryClientProvider client={queryClient}>
       {!isUpdatingPage && !isVaultDecryptorPage && (
@@ -59,7 +68,7 @@ export const MainRoutes = () => {
           <Route path="/uninstalled" element={<Uninstalled />} />
           <Route path="/mobile-redirect/*" element={<MobileRedirect />} />
           <Route
-            path="/vault-decryptor"
+            path={VAULT_DECRYPTOR_PATH}
             element={
               <Suspense fallback={null}>
                 <VaultDecryptor />
