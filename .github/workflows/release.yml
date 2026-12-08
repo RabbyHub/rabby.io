@@ -80,8 +80,13 @@ jobs:
           aws-region: ap-northeast-1
 
       - name: Copy dists to s3
+        env:
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
+          CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
         run: |
+          : "${S3_BUCKET:?Set S3_BUCKET in the aws-production environment}"
+          : "${CLOUDFRONT_DISTRIBUTION_ID:?Set CLOUDFRONT_DISTRIBUTION_ID in the aws-production environment}"
           test -s index.html
-          aws s3 sync . s3://rabby-fe/ --delete
-          aws cloudfront create-invalidation --distribution-id E1LJA4J5XV5BB --paths '/*'
+          aws s3 sync . "s3://${S3_BUCKET}/" --delete
+          aws cloudfront create-invalidation --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" --paths '/*'
         working-directory: dist
